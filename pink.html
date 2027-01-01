@@ -1,117 +1,93 @@
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Walimatul 'Urs — Misyari & Erika</title>
-
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Cormorant Garamond, Great Vibes, Plus Jakarta Sans, Amiri -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            blush: '#f7eceb',
-            blushLight: '#fcf7f6',
-            roseDust: '#c99da1',
-            roseLine: '#e8d5d3',
-            choco: '#4a3b3b',
-            chocoMuted: '#7a6868',
-          },
-          fontFamily: {
-            serif: ['"Cormorant Garamond"', 'serif'],
-            script: ['"Great Vibes"', 'cursive'],
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            arab: ['"Amiri"', 'serif'],
-          }
-        }
-      }
-    }
-  </script>
-
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    /* Reset & Dasar */
-    * {
-      -webkit-tap-highlight-color: transparent;
+    :root {
+      --bg-blush: #f7eceb;
+      --bg-soft: #fcf7f6;
+      --card-white: #ffffff;
+      --rose-dust: #c99da1;
+      --line-thin: #e8d5d3;
+      --text-dark: #4a3b3b;
     }
 
     body {
-      background-color: #f2e4e2;
-      color: #4a3b3b;
       font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-blush);
+      color: var(--text-dark);
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Kunci scroll saat amplop masih tertutup */
-    body.envelope-locked {
-      overflow: hidden;
-      height: 100vh;
-      touch-action: none;
+    .font-serif-display {
+      font-family: 'Cormorant Garamond', serif;
     }
 
-    /* Performa & bayangan tutup amplop */
+    .font-script {
+      font-family: 'Great Vibes', cursive;
+    }
+
+    .font-arabic {
+      font-family: 'Amiri', serif;
+      line-height: 2.1;
+    }
+
+    /* Amplop 2 Lapis - Optimasi Anti-Lag */
+    #envelope-overlay {
+      transition: opacity 0.8s ease-in-out;
+      will-change: opacity;
+    }
+
     #envelope-flap {
-      transform-origin: top center;
       will-change: transform, opacity;
+      transform-origin: top center;
       filter: drop-shadow(0px 14px 10px rgba(45, 30, 30, 0.45));
-      transition: transform 1.2s ease-in-out, opacity 1.1s ease-in-out;
+      transition: transform 1.2s ease-in-out, opacity 1.2s ease-in-out;
     }
 
-    #envelope-flap.is-opening {
+    #envelope-flap.open {
       filter: none;
       transform: rotateX(180deg);
       opacity: 0;
     }
 
-    /* Badan amplop sedikit zoom agar tepi putih hilang */
-    #envelope-body {
-      transform: scale(1.06);
-      will-change: opacity;
+    #cover-text-group {
+      transition: opacity 0.5s ease;
     }
 
-    /* Wadah utama amplop */
-    #envelope-cover {
-      transition: opacity 0.8s ease-out;
-      will-change: opacity;
-    }
-
-    #envelope-cover.is-fading {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    /* Teks amplop */
-    #envelope-texts {
-      transition: opacity 0.4s ease-out;
-    }
-
-    #envelope-texts.is-hidden {
+    #cover-text-group.fade-out {
       opacity: 0;
     }
 
-    /* Animasi Strip Polaroid keluar dari celah */
-    .polaroid-slot-shadow {
-      background: linear-gradient(180deg, rgba(45, 30, 30, 0.55) 0%, rgba(45, 30, 30, 0.12) 45%, rgba(45, 30, 30, 0) 100%);
+    /* Strip Polaroid Ikonik */
+    .polaroid-slot {
+      box-shadow: inset 0 8px 12px -6px rgba(45, 30, 30, 0.45);
+      border-top: 4px solid #3c2e2e;
+      border-radius: 9999px;
+      height: 10px;
+      background: linear-gradient(to bottom, #2c2020, #4a3b3b);
     }
 
-    #polaroid-strip {
+    #polaroid-card {
       transform: translateY(-105%);
-      transition: transform 2s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
+      opacity: 0;
+      transition: transform 3.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.8s ease;
+      will-change: transform, opacity;
     }
 
-    #polaroid-strip.is-revealed {
-      transform: translateY(0%);
+    #polaroid-card.slide-down {
+      transform: translateY(0);
+      opacity: 1;
     }
 
-    /* Styling Accordion Q&A */
+    /* Accordion Q&A */
     details > summary {
       list-style: none;
     }
@@ -125,117 +101,133 @@
       transition: transform 0.25s ease;
     }
 
-    /* Animasi putar ikon audio */
-    @keyframes spinSlow {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+    /* Scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 4px;
     }
-    .spin-slow {
-      animation: spinSlow 6s linear infinite;
+    ::-webkit-scrollbar-track {
+      background: #f7eceb;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c99da1;
+      border-radius: 9999px;
     }
 
-    /* Subtle reveal untuk konten */
-    .fade-up {
-      opacity: 0;
-      transform: translateY(18px);
-      transition: opacity 0.8s ease, transform 0.8s ease;
-    }
-    .fade-up.visible {
-      opacity: 1;
-      transform: translateY(0);
+    /* Toast */
+    #toast {
+      transition: opacity 0.3s ease, transform 0.3s ease;
     }
   </style>
 </head>
-<body class="envelope-locked antialiased">
+<body class="bg-gradient-to-b from-[#f7eceb] to-[#fcf7f6] text-[#4a3b3b] selection:bg-[#c99da1]/30">
 
-  <!-- Audio Latar (Nasyid tanpa musik) -->
+  <!-- Audio Latar (Tanpa Musik) -->
   <audio id="bg-audio" loop preload="auto">
-    <source src="https://github.com/misyariaz4-code/aset-undangan/raw/refs/heads/main/%D8%B9%D8%B1%D9%88%D8%B3%D8%A9%20%D8%A7%D9%84%D9%86%D9%88%D8%B1%20%23%D9%85%D8%AD%D9%85%D8%AF_%D8%A7%D9%84%D9%85%D9%82%D9%8A%D8%B7%202016_1.mp3" type="audio/mpeg" />
+    <source src="https://github.com/misyariaz4-code/aset-undangan/raw/refs/heads/main/%D8%B9%D8%B1%D9%88%D8%B3%D8%A9%20%D8%A7%D9%84%D9%86%D9%88%D8%B1%20%23%D9%85%D8%AD%D9%85%D8%AF_%D8%A7%D9%84%D9%85%D9%82%D9%8A%D8%B7%202016_1.mp3" type="audio/mpeg">
   </audio>
 
-  <!-- ==================== 1. HALAMAN SAMPUL (AMPLOP 2 LAPIS) ==================== -->
-  <div id="envelope-cover" class="fixed inset-0 z-50 overflow-hidden bg-[#f7eceb] flex flex-col justify-end">
-    
-    <!-- Lapisan Bawah (Badan Amplop) -->
-    <img
-      id="envelope-body"
-      src="https://raw.githubusercontent.com/misyariaz4-code/aset-undangan/refs/heads/main/Desain%20tanpa%20judul_20270101_174842_0000.png"
-      alt="Badan Amplop"
-      class="absolute inset-0 w-full h-full object-cover z-10 pointer-events-none select-none"
-    />
+  <!-- BAGIAN 1: HALAMAN SAMPUL (AMPLOP 2 LAPIS RINGAN & MULUS) -->
+  <div id="envelope-overlay" class="fixed inset-0 z-50 overflow-hidden bg-[#f7eceb] flex items-center justify-center">
+    <!-- Wadah Amplop Responsif Mobile-First -->
+    <div class="relative w-full h-full max-w-[460px] mx-auto overflow-hidden bg-[#f7eceb] shadow-2xl">
+      
+      <!-- Lapisan Bawah: Badan Amplop -->
+      <img
+        src="https://raw.githubusercontent.com/misyariaz4-code/aset-undangan/refs/heads/main/Desain%20tanpa%20judul_20270101_174842_0000.png"
+        alt="Badan Amplop Undangan"
+        class="absolute inset-0 w-full h-full object-cover pointer-events-none"
+        style="transform: scale(1.06);"
+        onerror="this.style.display='none'"
+      >
 
-    <!-- Lapisan Atas (Tutup Amplop + Segel Lilin) -->
-    <img
-      id="envelope-flap"
-      src="https://raw.githubusercontent.com/misyariaz4-code/aset-undangan/refs/heads/main/20270101_174612_0000.png"
-      alt="Tutup Amplop"
-      class="absolute top-0 left-0 w-full h-auto z-20 pointer-events-none select-none"
-    />
+      <!-- Lapisan Atas: Tutup Amplop + Segel Lilin -->
+      <img
+        id="envelope-flap"
+        src="https://raw.githubusercontent.com/misyariaz4-code/aset-undangan/refs/heads/main/20270101_174612_0000.png"
+        alt="Tutup Amplop dan Segel Lilin"
+        class="absolute top-0 left-0 w-full z-20 pointer-events-none"
+        onerror="this.style.display='none'"
+      >
 
-    <!-- Area Klik Segel Lilin (Transparan, tepat di area tengah segel) -->
-    <button
-      id="seal-btn"
-      type="button"
-      aria-label="Ketuk Segel Untuk Membuka Undangan"
-      class="absolute z-30 cursor-pointer left-1/2 -translate-x-1/2 top-[34%] sm:top-[36%] w-28 h-28 rounded-full bg-transparent border-0 outline-none focus:outline-none"
-    ></button>
+      <!-- Area Klik Segel Lilin (Transparan di Tengah Area Segel) -->
+      <button
+        id="open-invitation-btn"
+        type="button"
+        aria-label="Ketuk Segel untuk Membuka Undangan"
+        class="absolute left-1/2 -translate-x-1/2 top-[34%] sm:top-[36%] w-28 h-28 rounded-full z-30 cursor-pointer bg-transparent focus:outline-none active:scale-95 transition-transform"
+      ></button>
 
-    <!-- Teks Petunjuk & Nama Tamu (4 Baris di Bagian Bawah Amplop) -->
-    <div id="envelope-texts" class="relative z-30 w-full px-6 pb-10 sm:pb-12 text-center select-none pointer-events-none">
-      <p class="text-[10px] tracking-[0.28em] uppercase font-medium text-[#4a3b3b] animate-pulse mb-4">
-        Ketuk Segel Untuk Membuka
-      </p>
-
-      <div class="space-y-1 text-[#4a3b3b]">
-        <p class="text-xs font-normal tracking-wide">Kepada Yth:</p>
-        <p class="text-xs font-normal tracking-wide">Bpk/Ibu/Saudara/i</p>
-        <p id="nama-tamu" class="text-lg sm:text-xl font-bold font-serif tracking-wide text-[#4a3b3b] py-0.5 leading-snug">
-          Tamu Undangan
+      <!-- Teks Petunjuk & Nama Tamu di Bagian Bawah Amplop -->
+      <div id="cover-text-group" class="absolute inset-x-0 bottom-8 px-6 text-center z-30 pointer-events-none">
+        <p class="text-[11px] font-semibold tracking-[0.28em] uppercase text-[#4a3b3b] animate-pulse mb-5">
+          KETUK SEGEL UNTUK MEMBUKA
         </p>
-        <p class="text-[10px] font-light text-[#635151] italic pt-0.5">
-          Mohon maaf apabila ada kesalahan penulisan nama/gelar
-        </p>
+        <div class="space-y-1">
+          <p class="text-xs text-[#4a3b3b]/80 font-light">Kepada Yth:</p>
+          <p class="text-xs text-[#4a3b3b]/90">Bpk/Ibu/Saudara/i</p>
+          <p id="nama-tamu" class="text-lg sm:text-xl font-bold text-[#4a3b3b] font-serif-display tracking-wide py-0.5">
+            Tamu Undangan
+          </p>
+          <p class="text-[10px] text-[#4a3b3b]/70 italic">
+            Mohon maaf apabila ada kesalahan penulisan nama/gelar
+          </p>
+        </div>
       </div>
+
     </div>
   </div>
 
-  <!-- ==================== 2. KONTEN UTAMA UNDANGAN ==================== -->
-  <main class="max-w-[440px] mx-auto min-h-screen bg-gradient-to-b from-[#f7eceb] via-[#fcf7f6] to-[#f7eceb] shadow-2xl relative overflow-hidden">
+  <!-- Tombol Audio Melayang -->
+  <button
+    id="audio-toggle-btn"
+    type="button"
+    aria-label="Putar atau Jeda Audio"
+    class="fixed bottom-5 right-5 z-40 w-11 h-11 rounded-full bg-white/90 border border-[#e8d5d3] shadow-md flex items-center justify-center text-[#4a3b3b] hover:bg-[#fcf7f6] active:scale-95 transition hidden"
+  >
+    <!-- Icon Pause (Ditampilkan saat Audio Berputar) -->
+    <svg id="icon-pause" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/>
+    </svg>
+    <!-- Icon Play (Ditampilkan saat Audio Dijeda) -->
+    <svg id="icon-play" class="w-4 h-4 hidden ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M8 5v14l11-7z"/>
+    </svg>
+  </button>
 
-    <!-- ===== HERO SECTION & STRIP POLAROID ===== -->
-    <section class="relative px-6 pt-12 pb-12 text-center">
-      <!-- Label Atas -->
-      <p class="text-[11px] uppercase tracking-[0.35em] text-chocoMuted mb-3 font-medium">
+  <!-- Notifikasi Toast -->
+  <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-[#4a3b3b] text-white text-xs font-medium px-5 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none -translate-y-2">
+    Berhasil disalin!
+  </div>
+
+  <!-- KONTEN UTAMA UNDANGAN (MOBILE-FIRST MAX-WIDTH) -->
+  <main class="max-w-[460px] mx-auto bg-gradient-to-b from-[#f7eceb] via-[#fcf7f6] to-[#f7eceb] min-h-screen shadow-xl overflow-hidden relative">
+
+    <!-- BAGIAN 3: HERO SECTION & ANIMASI STRIP POLAROID -->
+    <section class="pt-12 pb-10 px-6 text-center relative">
+      <p class="text-[11px] uppercase tracking-[0.3em] text-[#c99da1] font-semibold mb-2">
         Walimatul 'Urs
       </p>
-      <h1 class="font-script text-5xl text-choco leading-tight mb-2">
+      <h1 class="font-script text-5xl sm:text-6xl text-[#4a3b3b] leading-tight mb-2">
         Misyari &amp; Erika
       </h1>
-      <p class="font-serif italic text-base text-chocoMuted tracking-wide mb-8">
+      <p class="text-xs tracking-[0.2em] uppercase text-[#4a3b3b]/80 font-medium mb-8">
         Ahad, 14 Februari 2027
       </p>
 
-      <!-- Celah & Strip Polaroid -->
-      <div class="relative mx-auto w-[235px]">
-        <!-- Celah Horizontal Gelap -->
-        <div class="relative z-20 h-3 w-[255px] -ml-[10px] rounded-full bg-[#3a2d2d] shadow-inner border border-[#2b2020]"></div>
-        
-        <!-- Area Keluar Polaroid (Overflow Hidden) -->
-        <div class="relative z-10 overflow-hidden pt-0 pb-4 -mt-1.5 px-2">
-          <!-- Bayangan lembut di bawah celah -->
-          <div class="absolute top-0 left-0 right-0 h-5 polaroid-slot-shadow z-20 pointer-events-none"></div>
-
-          <!-- Kartu Polaroid Vertikal -->
-          <div id="polaroid-strip" class="bg-white p-2.5 pb-4 rounded-b-sm shadow-[0_12px_28px_rgba(74,59,59,0.16)] border border-roseLine/60">
-            <div class="aspect-[3/4] w-full overflow-hidden bg-[#f4e8e6] rounded-[2px]">
+      <!-- Wadah Celah Horizontal Polaroid -->
+      <div class="w-[82%] max-w-[300px] mx-auto relative">
+        <div class="polaroid-slot w-full relative z-20"></div>
+        <div class="overflow-hidden pt-0 pb-4 -mt-1 relative z-10">
+          <div id="polaroid-card" class="bg-white p-3 pb-4 rounded-b-lg shadow-lg border border-[#e8d5d3]/70 mx-2">
+            <div class="aspect-[4/5] w-full overflow-hidden rounded-sm bg-[#f7eceb]">
               <img
                 src="https://raw.githubusercontent.com/misyariaz4-code/aset-undangan/refs/heads/main/1793145098001.jpg"
-                alt="Misyari & Erika"
-                onerror="this.src='https://placehold.co/400x533/f7eceb/4a3b3b?text=Misyari+%26+Erika';"
+                alt="Misyari dan Erika"
                 class="w-full h-full object-cover"
-              />
+                onerror="this.src='https://placehold.co/400x500/f7eceb/4a3b3b?text=Misyari+%26+Erika'"
+              >
             </div>
-            <p class="font-serif text-xs tracking-[0.12em] text-chocoMuted mt-3">
+            <p class="font-serif-display text-sm tracking-widest text-[#4a3b3b] mt-3 uppercase">
               Ahad, 14 Februari 2027
             </p>
           </div>
@@ -243,181 +235,188 @@
       </div>
 
       <!-- Hitung Mundur (Countdown Timer) -->
-      <div class="mt-6 bg-white/90 border border-roseLine rounded-2xl p-4 shadow-sm">
-        <p class="text-[10px] uppercase tracking-[0.25em] text-chocoMuted mb-3">Menuju Hari Bahagia</p>
-        <div class="grid grid-cols-3 gap-2">
-          <div class="bg-blushLight rounded-xl py-2.5 px-2 border border-roseLine/50">
-            <div id="cd-days" class="font-serif text-2xl font-semibold text-choco">00</div>
-            <div class="text-[10px] uppercase tracking-widest text-chocoMuted mt-0.5">Hari</div>
+      <div class="mt-6">
+        <p class="text-[10px] uppercase tracking-[0.25em] text-[#4a3b3b]/70 mb-3">
+          Menuju Hari Bahagia
+        </p>
+        <div class="grid grid-cols-3 gap-3 max-w-[290px] mx-auto">
+          <div class="bg-white border border-[#e8d5d3] rounded-xl py-3 px-2 shadow-sm">
+            <span id="cd-days" class="block font-serif-display text-2xl font-bold text-[#4a3b3b]">00</span>
+            <span class="text-[10px] uppercase tracking-widest text-[#c99da1]">Hari</span>
           </div>
-          <div class="bg-blushLight rounded-xl py-2.5 px-2 border border-roseLine/50">
-            <div id="cd-hours" class="font-serif text-2xl font-semibold text-choco">00</div>
-            <div class="text-[10px] uppercase tracking-widest text-chocoMuted mt-0.5">Jam</div>
+          <div class="bg-white border border-[#e8d5d3] rounded-xl py-3 px-2 shadow-sm">
+            <span id="cd-hours" class="block font-serif-display text-2xl font-bold text-[#4a3b3b]">00</span>
+            <span class="text-[10px] uppercase tracking-widest text-[#c99da1]">Jam</span>
           </div>
-          <div class="bg-blushLight rounded-xl py-2.5 px-2 border border-roseLine/50">
-            <div id="cd-minutes" class="font-serif text-2xl font-semibold text-choco">00</div>
-            <div class="text-[10px] uppercase tracking-widest text-chocoMuted mt-0.5">Menit</div>
+          <div class="bg-white border border-[#e8d5d3] rounded-xl py-3 px-2 shadow-sm">
+            <span id="cd-minutes" class="block font-serif-display text-2xl font-bold text-[#4a3b3b]">00</span>
+            <span class="text-[10px] uppercase tracking-widest text-[#c99da1]">Menit</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Garis Pemisah Tipis -->
-    <div class="flex items-center justify-center px-10">
-      <div class="h-px flex-1 bg-roseLine"></div>
-      <span class="mx-3 text-roseDust text-xs">✦</span>
-      <div class="h-px flex-1 bg-roseLine"></div>
-    </div>
+    <!-- Pembatas Tipis -->
+    <div class="w-16 h-[1px] bg-[#c99da1]/60 mx-auto my-2"></div>
 
-    <!-- ===== PEMBUKA & PROFIL MEMPELAI ===== -->
-    <section class="px-6 py-12 text-center fade-up">
-      <p class="font-arab text-2xl text-choco mb-3" dir="rtl">
+    <!-- BAGIAN 4: PEMBUKA & PENGANTAR -->
+    <section class="py-10 px-7 text-center">
+      <p class="font-arabic text-2xl text-[#4a3b3b] mb-3" dir="rtl">
         السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ
       </p>
-      <p class="text-xs leading-relaxed text-chocoMuted max-w-xs mx-auto mb-8">
-        Dengan memohon rahmat dan ridha Allah Subhanahu wa Ta'ala, kami bermaksud menyelenggarakan Walimatul 'Urs putra-putri kami:
+      <p class="text-xs leading-relaxed text-[#4a3b3b]/85 max-w-sm mx-auto">
+        Dengan memohon rahmat dan ridha Allah Subhanahu wa Ta'ala, kami bermaksud menyelenggarakan acara pernikahan (Walimatul 'Urs) putra-putri kami. Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu.
       </p>
+    </section>
 
-      <!-- Kartu Profil Tanpa Foto Wajah -->
-      <div class="bg-white border border-roseLine rounded-2xl p-6 shadow-sm space-y-6">
+    <!-- PROFIL KEDUA MEMPELAI (Tanpa Foto Wajah) -->
+    <section class="px-6 py-4">
+      <div class="bg-white border border-[#e8d5d3] rounded-2xl p-7 text-center shadow-sm">
+        <p class="text-[10px] uppercase tracking-[0.28em] text-[#c99da1] font-semibold mb-6">
+          Mempelai Berbahagia
+        </p>
+
         <!-- Mempelai Pria -->
-        <div>
-          <h2 class="font-serif text-2xl font-semibold text-choco tracking-wide">
-            Misyari Abdurrahman, S.T.
+        <div class="mb-6">
+          <h2 class="font-serif-display text-2xl font-semibold text-[#4a3b3b]">
+            Misyari Abdurrahman
           </h2>
-          <p class="text-[11px] uppercase tracking-[0.2em] text-roseDust font-medium mt-1">
-            Putra Pertama Dari
-          </p>
-          <p class="text-xs text-chocoMuted mt-1.5 leading-relaxed">
-            Bapak H. Ahmad Fauzi &amp; Ibu Hj. Siti Rahmawati
+          <p class="text-[11px] text-[#4a3b3b]/75 mt-1 leading-relaxed">
+            Putra pertama dari<br>
+            <span class="font-medium text-[#4a3b3b]">Bapak H. Ahmad Fauzan</span> &amp; <span class="font-medium text-[#4a3b3b]">Ibu Hj. Siti Aminah</span>
           </p>
         </div>
 
-        <!-- Simbol Penghubung -->
-        <div class="flex items-center justify-center">
-          <div class="h-px w-10 bg-roseLine"></div>
-          <span class="font-script text-3xl text-roseDust mx-4">&amp;</span>
-          <div class="h-px w-10 bg-roseLine"></div>
+        <!-- Simbol & -->
+        <div class="flex items-center justify-center gap-3 my-4">
+          <span class="w-10 h-[1px] bg-[#e8d5d3]"></span>
+          <span class="font-script text-3xl text-[#c99da1]">&amp;</span>
+          <span class="w-10 h-[1px] bg-[#e8d5d3]"></span>
         </div>
 
         <!-- Mempelai Wanita -->
-        <div>
-          <h2 class="font-serif text-2xl font-semibold text-choco tracking-wide">
-            Erika Puteri, S.Pd.
+        <div class="mt-6">
+          <h2 class="font-serif-display text-2xl font-semibold text-[#4a3b3b]">
+            Erika Puteri
           </h2>
-          <p class="text-[11px] uppercase tracking-[0.2em] text-roseDust font-medium mt-1">
-            Putri Kedua Dari
-          </p>
-          <p class="text-xs text-chocoMuted mt-1.5 leading-relaxed">
-            Bapak Drs. Hendra Wijaya &amp; Ibu Nurul Hidayah
+          <p class="text-[11px] text-[#4a3b3b]/75 mt-1 leading-relaxed">
+            Putri kedua dari<br>
+            <span class="font-medium text-[#4a3b3b]">Bapak Ir. Hendra Wijaya</span> &amp; <span class="font-medium text-[#4a3b3b]">Ibu Nurul Hidayah</span>
           </p>
         </div>
       </div>
     </section>
 
-    <!-- ===== KUTIPAN QS. AR-RUM: 21 & DOA PENGANTIN ===== -->
-    <section class="px-6 pb-12 text-center fade-up">
-      <div class="bg-white/90 border border-roseLine rounded-2xl p-6 shadow-sm">
-        <p class="text-[10px] uppercase tracking-[0.28em] text-roseDust mb-4 font-semibold">
-          QS. Ar-Rum : 21
-        </p>
-        <p class="font-arab text-xl leading-[2.2] text-choco mb-4" dir="rtl">
+    <!-- KUTIPAN QS. AR-RUM: 21 & DOA PENGANTIN -->
+    <section class="px-6 py-8 text-center">
+      <div class="bg-[#fcf7f6] border border-[#e8d5d3] rounded-2xl p-6 shadow-sm">
+        <p class="font-arabic text-xl sm:text-2xl text-[#4a3b3b] mb-3" dir="rtl">
           وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ۚ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِّقَوْمٍ يَتَفَكَّرُونَ
         </p>
-        <p class="text-xs leading-relaxed text-chocoMuted italic mb-5">
+        <p class="text-xs italic text-[#4a3b3b]/80 leading-relaxed mb-2">
           "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu isteri-isteri dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang. Sesungguhnya pada yang demikian itu benar-benar terdapat tanda-tanda bagi kaum yang berfikir."
         </p>
+        <p class="text-[10px] uppercase tracking-[0.2em] text-[#c99da1] font-semibold mb-6">
+          — QS. Ar-Rum: 21 —
+        </p>
 
-        <div class="border-t border-roseLine/80 pt-5 mt-2">
-          <p class="font-arab text-lg leading-[2] text-choco mb-2" dir="rtl">
-            بَارَكَ اللهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ
-          </p>
-          <p class="text-[11px] text-chocoMuted italic">
-            "Semoga Allah memberkahi engkau di waktu bahagia dan memberkahimu di waktu susah, serta semoga Allah mempersatukan kalian berdua dalam kebaikan."
-          </p>
-        </div>
+        <div class="w-12 h-[1px] bg-[#e8d5d3] mx-auto my-4"></div>
+
+        <p class="font-arabic text-xl text-[#4a3b3b] mb-2" dir="rtl">
+          بَارَكَ اللهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ
+        </p>
+        <p class="text-[11px] text-[#4a3b3b]/80 leading-relaxed">
+          "Semoga Allah memberkahimu di waktu bahagia dan memberkahimu di waktu susah, serta semoga Allah mempersatukan kalian berdua dalam kebaikan." (HR. Abu Daud)
+        </p>
       </div>
     </section>
 
-    <!-- ===== RANGKAIAN ACARA (TIMELINE VERTIKAL) ===== -->
-    <section class="px-6 pb-12 fade-up">
+    <!-- RANGKAIAN ACARA (TIMELINE VERTIKAL) -->
+    <section class="px-6 py-6">
       <div class="text-center mb-6">
-        <p class="text-[10px] uppercase tracking-[0.3em] text-roseDust font-semibold mb-1">Save The Date</p>
-        <h2 class="font-serif text-3xl text-choco">Rangkaian Acara</h2>
+        <p class="text-[10px] uppercase tracking-[0.28em] text-[#c99da1] font-semibold">Waktu Pelaksanaan</p>
+        <h2 class="font-serif-display text-3xl text-[#4a3b3b] mt-1">Rangkaian Acara</h2>
       </div>
 
-      <div class="relative pl-6 border-l border-roseLine space-y-6 ml-2">
+      <div class="relative border-l border-[#c99da1]/50 ml-4 pl-6 space-y-6">
         <!-- Akad Nikah -->
-        <div class="relative bg-white border border-roseLine rounded-2xl p-5 shadow-sm">
-          <span class="absolute -left-[31px] top-6 w-3 h-3 rounded-full bg-roseDust ring-4 ring-[#fcf7f6]"></span>
-          <p class="text-[10px] uppercase tracking-[0.25em] text-roseDust font-semibold">Sesi Pertama</p>
-          <h3 class="font-serif text-2xl font-semibold text-choco mt-0.5 mb-2">Akad Nikah</h3>
-          <div class="text-xs text-chocoMuted space-y-1">
-            <p class="font-medium text-choco">Ahad, 14 Februari 2027</p>
-            <p class="italic text-[11px]">7 Ramadhan 1448 H (tentatif)</p>
-            <p class="pt-1 flex items-center gap-1.5">
-              <span>🕗</span> <span>08.00 – 09.30 WIB</span>
+        <div class="relative">
+          <span class="absolute -left-[31px] top-1.5 w-3.5 h-3.5 rounded-full bg-[#c99da1] border-2 border-[#f7eceb]"></span>
+          <div class="bg-white border border-[#e8d5d3] rounded-2xl p-5 shadow-sm">
+            <h3 class="font-serif-display text-2xl font-semibold text-[#4a3b3b]">Akad Nikah</h3>
+            <p class="text-xs font-medium text-[#4a3b3b] mt-1">Ahad, 14 Februari 2027</p>
+            <p class="text-[11px] text-[#c99da1] font-medium">7 Ramadhan 1448 H</p>
+            <div class="w-10 h-[1px] bg-[#e8d5d3] my-3"></div>
+            <p class="text-xs text-[#4a3b3b]/85 flex items-center gap-2">
+              <svg class="w-3.5 h-3.5 text-[#c99da1]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
+              </svg>
+              08.00 – 10.00 WIB
             </p>
           </div>
         </div>
 
         <!-- Walimatul 'Urs -->
-        <div class="relative bg-white border border-roseLine rounded-2xl p-5 shadow-sm">
-          <span class="absolute -left-[31px] top-6 w-3 h-3 rounded-full bg-roseDust ring-4 ring-[#fcf7f6]"></span>
-          <p class="text-[10px] uppercase tracking-[0.25em] text-roseDust font-semibold">Sesi Kedua</p>
-          <h3 class="font-serif text-2xl font-semibold text-choco mt-0.5 mb-2">Walimatul 'Urs</h3>
-          <div class="text-xs text-chocoMuted space-y-1">
-            <p class="font-medium text-choco">Ahad, 14 Februari 2027</p>
-            <p class="italic text-[11px]">Area Ikhwan &amp; Akhwat Terpisah (Infishal)</p>
-            <p class="pt-1 flex items-center gap-1.5">
-              <span>🕚</span> <span>10.30 – 13.00 WIB</span>
+        <div class="relative">
+          <span class="absolute -left-[31px] top-1.5 w-3.5 h-3.5 rounded-full bg-[#c99da1] border-2 border-[#f7eceb]"></span>
+          <div class="bg-white border border-[#e8d5d3] rounded-2xl p-5 shadow-sm">
+            <h3 class="font-serif-display text-2xl font-semibold text-[#4a3b3b]">Walimatul 'Urs</h3>
+            <p class="text-xs font-medium text-[#4a3b3b] mt-1">Ahad, 14 Februari 2027</p>
+            <p class="text-[11px] text-[#c99da1] font-medium">7 Ramadhan 1448 H</p>
+            <div class="w-10 h-[1px] bg-[#e8d5d3] my-3"></div>
+            <p class="text-xs text-[#4a3b3b]/85 flex items-center gap-2">
+              <svg class="w-3.5 h-3.5 text-[#c99da1]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
+              </svg>
+              10.30 – 14.00 WIB
             </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ===== LOKASI ACARA ===== -->
-    <section class="px-6 pb-12 text-center fade-up">
-      <div class="bg-white border border-roseLine rounded-2xl p-5 shadow-sm">
-        <p class="text-[10px] uppercase tracking-[0.3em] text-roseDust font-semibold mb-1">Lokasi</p>
-        <h2 class="font-serif text-2xl text-choco mb-2">Masjid Raya Bintaro Jaya</h2>
-        <p class="text-xs text-chocoMuted leading-relaxed mb-4">
-          Jl. Maleo Raya Blok JA 1 No. 1, Sektor 9, Bintaro Jaya, Pondok Pucung, Kota Tangerang Selatan, Banten 15229
+    <!-- LOKASI ACARA -->
+    <section class="px-6 py-8">
+      <div class="bg-white border border-[#e8d5d3] rounded-2xl p-6 text-center shadow-sm">
+        <p class="text-[10px] uppercase tracking-[0.28em] text-[#c99da1] font-semibold">Lokasi Acara</p>
+        <h2 class="font-serif-display text-2xl font-semibold text-[#4a3b3b] mt-1 mb-2">
+          Masjid Raya Bani Umar
+        </h2>
+        <p class="text-xs text-[#4a3b3b]/80 leading-relaxed mb-4">
+          Jl. Graha Bintaro Raya, Parigi Baru, Kec. Pd. Aren, Kota Tangerang Selatan, Banten 15228
         </p>
 
         <!-- Embed Google Maps -->
-        <div class="w-full h-48 rounded-xl overflow-hidden border border-roseLine mb-4 bg-blushLight">
+        <div class="w-full h-48 rounded-xl overflow-hidden border border-[#e8d5d3] mb-5 bg-[#f7eceb]">
           <iframe
-            title="Lokasi Masjid Raya Bintaro Jaya"
-            src="https://www.google.com/maps?q=Masjid+Raya+Bintaro+Jaya+Tangerang+Selatan&output=embed"
+            title="Peta Lokasi Masjid Raya Bani Umar"
             class="w-full h-full border-0"
             loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade">
+            referrerpolicy="no-referrer-when-downgrade"
+            src="https://www.google.com/maps?q=Masjid+Raya+Bani+Umar+Bintaro&output=embed">
           </iframe>
         </div>
 
-        <div class="grid grid-cols-1 gap-2.5">
+        <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
           <a
-            href="https://maps.google.com/?q=Masjid+Raya+Bintaro+Jaya+Tangerang+Selatan"
+            href="https://maps.google.com/?q=Masjid+Raya+Bani+Umar+Bintaro"
             target="_blank"
             rel="noopener noreferrer"
-            class="w-full py-2.5 px-4 rounded-xl bg-choco text-white text-xs font-medium tracking-wider hover:bg-[#3a2d2d] transition flex items-center justify-center gap-2"
+            class="inline-flex items-center justify-center gap-2 bg-[#4a3b3b] text-white text-xs font-medium py-3 px-5 rounded-full hover:bg-[#3a2d2d] transition shadow-sm"
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6.5-5.686-6.5-11a6.5 6.5 0 1113 0c0 5.314-6.5 11-6.5 11z" />
-              <circle cx="12" cy="10" r="2.2" />
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
             </svg>
-            Petunjuk Arah (Google Maps)
+            Petunjuk Arah
           </a>
-
           <button
+            id="save-calendar-btn"
             type="button"
-            onclick="downloadICS()"
-            class="w-full py-2.5 px-4 rounded-xl bg-blushLight text-choco border border-roseLine text-xs font-medium tracking-wider hover:bg-blush transition flex items-center justify-center gap-2"
+            class="inline-flex items-center justify-center gap-2 bg-[#fcf7f6] border border-[#c99da1] text-[#4a3b3b] text-xs font-medium py-3 px-5 rounded-full hover:bg-[#f7eceb] transition"
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            <svg class="w-3.5 h-3.5 text-[#c99da1]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
             </svg>
             Simpan ke Kalender (.ics)
           </button>
@@ -425,198 +424,169 @@
       </div>
     </section>
 
-    <!-- ===== ADAB WALIMAH ===== -->
-    <section class="px-6 pb-12 fade-up">
-      <div class="text-center mb-6">
-        <p class="text-[10px] uppercase tracking-[0.3em] text-roseDust font-semibold mb-1">Perhatian</p>
-        <h2 class="font-serif text-3xl text-choco">Adab Menghadiri Walimah</h2>
-        <p class="text-xs text-chocoMuted mt-1">
-          Demi kenyamanan dan keberkahan bersama, mohon memperhatikan adab berikut:
-        </p>
+    <!-- DAFTAR ADAB WALIMAH -->
+    <section class="px-6 py-6">
+      <div class="text-center mb-5">
+        <p class="text-[10px] uppercase tracking-[0.28em] text-[#c99da1] font-semibold">Menjaga Keberkahan</p>
+        <h2 class="font-serif-display text-3xl text-[#4a3b3b] mt-1">Adab Walimah</h2>
       </div>
 
       <div class="grid grid-cols-2 gap-3">
-        <div class="bg-white border border-roseLine rounded-2xl p-4 text-center shadow-sm">
-          <div class="text-xl mb-1.5">🚪</div>
-          <h4 class="font-serif text-sm font-semibold text-choco">Area Infishal</h4>
-          <p class="text-[10.5px] text-chocoMuted mt-1 leading-snug">Pemisahan area tamu ikhwan dan akhwat.</p>
+        <div class="bg-white border border-[#e8d5d3] rounded-2xl p-4 text-center shadow-sm">
+          <p class="text-xs font-semibold text-[#4a3b3b] mb-1">Infishal</p>
+          <p class="text-[11px] text-[#4a3b3b]/75 leading-snug">Pemisahan area tamu ikhwan dan akhwat.</p>
         </div>
-        <div class="bg-white border border-roseLine rounded-2xl p-4 text-center shadow-sm">
-          <div class="text-xl mb-1.5">🧕</div>
-          <h4 class="font-serif text-sm font-semibold text-choco">Pakaian Syar'i</h4>
-          <p class="text-[10.5px] text-chocoMuted mt-1 leading-snug">Berpakaian sopan, longgar, dan menutup aurat.</p>
+        <div class="bg-white border border-[#e8d5d3] rounded-2xl p-4 text-center shadow-sm">
+          <p class="text-xs font-semibold text-[#4a3b3b] mb-1">Busana Syar'i</p>
+          <p class="text-[11px] text-[#4a3b3b]/75 leading-snug">Berpakaian sopan, rapi, dan menutup aurat.</p>
         </div>
-        <div class="bg-white border border-roseLine rounded-2xl p-4 text-center shadow-sm">
-          <div class="text-xl mb-1.5">🍽️</div>
-          <h4 class="font-serif text-sm font-semibold text-choco">Makan Duduk</h4>
-          <p class="text-[10.5px] text-chocoMuted mt-1 leading-snug">Makan dan minum sambil duduk serta menggunakan tangan kanan.</p>
+        <div class="bg-white border border-[#e8d5d3] rounded-2xl p-4 text-center shadow-sm">
+          <p class="text-xs font-semibold text-[#4a3b3b] mb-1">Makan &amp; Minum</p>
+          <p class="text-[11px] text-[#4a3b3b]/75 leading-snug">Mengambil secukupnya dan menikmati sambil duduk.</p>
         </div>
-        <div class="bg-white border border-roseLine rounded-2xl p-4 text-center shadow-sm">
-          <div class="text-xl mb-1.5">🕌</div>
-          <h4 class="font-serif text-sm font-semibold text-choco">Waktu Shalat</h4>
-          <p class="text-[10.5px] text-chocoMuted mt-1 leading-snug">Mohon tetap memperhatikan dan menjaga waktu shalat.</p>
+        <div class="bg-white border border-[#e8d5d3] rounded-2xl p-4 text-center shadow-sm">
+          <p class="text-xs font-semibold text-[#4a3b3b] mb-1">Waktu Shalat</p>
+          <p class="text-[11px] text-[#4a3b3b]/75 leading-snug">Tetap menjaga kewajiban shalat tepat waktu.</p>
         </div>
-        <div class="bg-white border border-roseLine rounded-2xl p-4 text-center shadow-sm">
-          <div class="text-xl mb-1.5">📵</div>
-          <h4 class="font-serif text-sm font-semibold text-choco">Tanpa Foto Akhwat</h4>
-          <p class="text-[10.5px] text-chocoMuted mt-1 leading-snug">Dilarang memotret atau merekam di area akhwat.</p>
+        <div class="bg-white border border-[#e8d5d3] rounded-2xl p-4 text-center shadow-sm">
+          <p class="text-xs font-semibold text-[#4a3b3b] mb-1">Privasi Akhwat</p>
+          <p class="text-[11px] text-[#4a3b3b]/75 leading-snug">Mohon tidak memotret di area khusus akhwat.</p>
         </div>
-        <div class="bg-white border border-roseLine rounded-2xl p-4 text-center shadow-sm">
-          <div class="text-xl mb-1.5">🔇</div>
-          <h4 class="font-serif text-sm font-semibold text-choco">Tanpa Musik</h4>
-          <p class="text-[10.5px] text-chocoMuted mt-1 leading-snug">Acara diselenggarakan tanpa iringan alat musik.</p>
+        <div class="bg-white border border-[#e8d5d3] rounded-2xl p-4 text-center shadow-sm">
+          <p class="text-xs font-semibold text-[#4a3b3b] mb-1">Tanpa Musik</p>
+          <p class="text-[11px] text-[#4a3b3b]/75 leading-snug">Acara diselenggarakan tanpa iringan alat musik.</p>
         </div>
       </div>
     </section>
 
-    <!-- ===== TANYA JAWAB (Q&A ACCORDION) ===== -->
-    <section class="px-6 pb-12 fade-up">
+    <!-- TANYA JAWAB (Q&A ACCORDION) -->
+    <section class="px-6 py-8">
       <div class="text-center mb-5">
-        <p class="text-[10px] uppercase tracking-[0.3em] text-roseDust font-semibold mb-1">Informasi</p>
-        <h2 class="font-serif text-3xl text-choco">Tanya Jawab</h2>
+        <p class="text-[10px] uppercase tracking-[0.28em] text-[#c99da1] font-semibold">Informasi Tambahan</p>
+        <h2 class="font-serif-display text-3xl text-[#4a3b3b] mt-1">Tanya Jawab</h2>
       </div>
 
-      <div class="space-y-2.5">
-        <details class="group bg-white border border-roseLine rounded-2xl p-4 shadow-sm">
-          <summary class="flex justify-between items-center cursor-pointer text-xs font-semibold text-choco">
-            <span>Apakah tersedia area parkir di lokasi acara?</span>
-            <span class="accordion-icon text-roseDust text-lg leading-none ml-2">+</span>
+      <div class="space-y-3">
+        <details class="bg-white border border-[#e8d5d3] rounded-2xl p-4 shadow-sm group">
+          <summary class="flex items-center justify-between cursor-pointer text-xs font-semibold text-[#4a3b3b]">
+            <span>Apakah tersedia area parkir &amp; musholla?</span>
+            <span class="accordion-icon text-lg text-[#c99da1] leading-none">+</span>
           </summary>
-          <p class="text-xs text-chocoMuted mt-2.5 pt-2.5 border-t border-roseLine/60 leading-relaxed">
-            InsyaAllah tersedia area parkir yang luas di lingkungan masjid serta petugas yang siap mengarahkan kendaraan Anda.
+          <p class="text-[11px] text-[#4a3b3b]/80 mt-2.5 leading-relaxed">
+            InsyaAllah tersedia area parkir yang luas di lingkungan masjid serta fasilitas shalat dan tempat wudhu yang nyaman untuk ikhwan dan akhwat.
           </p>
         </details>
 
-        <details class="group bg-white border border-roseLine rounded-2xl p-4 shadow-sm">
-          <summary class="flex justify-between items-center cursor-pointer text-xs font-semibold text-choco">
-            <span>Apakah tamu ikhwan dan akhwat dipisah?</span>
-            <span class="accordion-icon text-roseDust text-lg leading-none ml-2">+</span>
+        <details class="bg-white border border-[#e8d5d3] rounded-2xl p-4 shadow-sm group">
+          <summary class="flex items-center justify-between cursor-pointer text-xs font-semibold text-[#4a3b3b]">
+            <span>Apakah tamu keluarga tetap terpisah?</span>
+            <span class="accordion-icon text-lg text-[#c99da1] leading-none">+</span>
           </summary>
-          <p class="text-xs text-chocoMuted mt-2.5 pt-2.5 border-t border-roseLine/60 leading-relaxed">
-            Benar, acara menggunakan konsep infishal (terpisah penuh antara area tamu ikhwan dan akhwat). Arah masuk masing-masing area akan ditandai dengan jelas.
+          <p class="text-[11px] text-[#4a3b3b]/80 mt-2.5 leading-relaxed">
+            Ya, demi menjaga kenyamanan bersama dan menerapkan adab walimah, area duduk serta hidangan untuk ikhwan dan akhwat kami pisahkan (infishal).
           </p>
         </details>
 
-        <details class="group bg-white border border-roseLine rounded-2xl p-4 shadow-sm">
-          <summary class="flex justify-between items-center cursor-pointer text-xs font-semibold text-choco">
+        <details class="bg-white border border-[#e8d5d3] rounded-2xl p-4 shadow-sm group">
+          <summary class="flex items-center justify-between cursor-pointer text-xs font-semibold text-[#4a3b3b]">
             <span>Apakah boleh membawa anak-anak?</span>
-            <span class="accordion-icon text-roseDust text-lg leading-none ml-2">+</span>
+            <span class="accordion-icon text-lg text-[#c99da1] leading-none">+</span>
           </summary>
-          <p class="text-xs text-chocoMuted mt-2.5 pt-2.5 border-t border-roseLine/60 leading-relaxed">
-            Tentu diperbolehkan. Mohon kesediaan Bapak/Ibu untuk senantiasa mendampingi putra-putrinya selama acara berlangsung demi ketertiban bersama.
-          </p>
-        </details>
-
-        <details class="group bg-white border border-roseLine rounded-2xl p-4 shadow-sm">
-          <summary class="flex justify-between items-center cursor-pointer text-xs font-semibold text-choco">
-            <span>Bolehkah mengambil foto atau video di area acara?</span>
-            <span class="accordion-icon text-roseDust text-lg leading-none ml-2">+</span>
-          </summary>
-          <p class="text-xs text-chocoMuted mt-2.5 pt-2.5 border-t border-roseLine/60 leading-relaxed">
-            Untuk menjaga privasi dan kehormatan tamu akhwat, kami memohon kerjasamanya untuk tidak memotret atau merekam video di area akhwat.
+          <p class="text-[11px] text-[#4a3b3b]/80 mt-2.5 leading-relaxed">
+            Tentu diperbolehkan. Mohon kesediaan Bapak/Ibu untuk senantiasa mendampingi putra-putrinya selama acara berlangsung.
           </p>
         </details>
       </div>
     </section>
 
-    <!-- ===== AMPLOP DIGITAL ===== -->
-    <section class="px-6 pb-12 text-center fade-up">
-      <div class="bg-white border border-roseLine rounded-2xl p-6 shadow-sm">
-        <p class="text-[10px] uppercase tracking-[0.3em] text-roseDust font-semibold mb-1">Hadiah Pernikahan</p>
-        <h2 class="font-serif text-2xl text-choco mb-2">Amplop Digital</h2>
-        <p class="text-xs text-chocoMuted leading-relaxed mb-5">
-          Doa restu Anda merupakan karunia yang sangat berarti bagi kami. Namun jika Anda hendak memberikan tanda kasih, dapat melalui rekening berikut:
+    <!-- AMPLOP DIGITAL -->
+    <section class="px-6 py-6">
+      <div class="bg-white border border-[#e8d5d3] rounded-2xl p-6 text-center shadow-sm">
+        <p class="text-[10px] uppercase tracking-[0.28em] text-[#c99da1] font-semibold">Tanda Kasih</p>
+        <h2 class="font-serif-display text-3xl text-[#4a3b3b] mt-1 mb-2">Amplop Digital</h2>
+        <p class="text-xs text-[#4a3b3b]/80 leading-relaxed mb-5">
+          Doa restu Anda merupakan karunia yang sangat berarti bagi kami. Namun jika Anda ingin memberikan tanda kasih, dapat melalui rekening berikut:
         </p>
 
-        <div class="bg-blushLight border border-roseLine rounded-xl p-4 mb-3">
-          <p class="text-[11px] font-semibold tracking-wider text-chocoMuted uppercase">Bank Syariah Indonesia (BSI)</p>
-          <p id="rek-bsi" class="font-serif text-2xl font-bold text-choco tracking-wider my-1">7123456789</p>
-          <p class="text-xs text-chocoMuted mb-3">a.n. Misyari Abdurrahman</p>
+        <div class="bg-[#fcf7f6] border border-[#e8d5d3] rounded-xl p-4 mb-4">
+          <p class="text-[11px] font-semibold tracking-wider text-[#c99da1] uppercase">Bank Syariah Indonesia (BSI)</p>
+          <p id="rekening-bsi" class="font-serif-display text-2xl font-bold text-[#4a3b3b] tracking-wider my-1">
+            7123456789
+          </p>
+          <p class="text-xs text-[#4a3b3b]/80 mb-3">a.n. Misyari Abdurrahman</p>
           <button
+            id="copy-rekening-btn"
             type="button"
-            onclick="copyText('7123456789')"
-            class="px-4 py-1.5 rounded-full bg-white border border-roseDust text-choco text-[11px] font-medium hover:bg-roseDust hover:text-white transition"
+            class="inline-flex items-center gap-1.5 bg-[#4a3b3b] text-white text-[11px] font-medium py-2 px-4 rounded-full hover:bg-[#3a2d2d] active:scale-95 transition"
           >
-            Salin Nomor Rekening
-          </button>
-        </div>
-
-        <div class="bg-blushLight border border-roseLine rounded-xl p-4">
-          <p class="text-[11px] font-semibold tracking-wider text-chocoMuted uppercase">Bank BCA</p>
-          <p id="rek-bca" class="font-serif text-2xl font-bold text-choco tracking-wider my-1">5430987654</p>
-          <p class="text-xs text-chocoMuted mb-3">a.n. Erika Puteri</p>
-          <button
-            type="button"
-            onclick="copyText('5430987654')"
-            class="px-4 py-1.5 rounded-full bg-white border border-roseDust text-choco text-[11px] font-medium hover:bg-roseDust hover:text-white transition"
-          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+            </svg>
             Salin Nomor Rekening
           </button>
         </div>
       </div>
     </section>
 
-    <!-- ===== KONFIRMASI KEHADIRAN (RSVP WHATSAPP) ===== -->
-    <section class="px-6 pb-12 fade-up">
-      <div class="bg-white border border-roseLine rounded-2xl p-6 shadow-sm">
+    <!-- KONFIRMASI KEHADIRAN (RSVP -> WHATSAPP) -->
+    <section class="px-6 py-8">
+      <div class="bg-white border border-[#e8d5d3] rounded-2xl p-6 shadow-sm">
         <div class="text-center mb-5">
-          <p class="text-[10px] uppercase tracking-[0.3em] text-roseDust font-semibold mb-1">RSVP</p>
-          <h2 class="font-serif text-2xl text-choco">Konfirmasi Kehadiran</h2>
-          <p class="text-xs text-chocoMuted mt-1">
-            Mohon kesediaannya untuk mengonfirmasi kehadiran melalui formulir berikut:
-          </p>
+          <p class="text-[10px] uppercase tracking-[0.28em] text-[#c99da1] font-semibold">Konfirmasi</p>
+          <h2 class="font-serif-display text-3xl text-[#4a3b3b] mt-1">RSVP &amp; Doa</h2>
         </div>
 
-        <form id="rsvp-form" class="space-y-3.5 text-left">
+        <form id="rsvp-form" class="space-y-4">
           <div>
-            <label for="rsvp-nama" class="block text-[11px] font-medium text-choco mb-1">Nama Lengkap</label>
+            <label for="rsvp-nama" class="block text-[11px] font-medium text-[#4a3b3b] mb-1">Nama Lengkap</label>
             <input
-              id="rsvp-nama"
               type="text"
+              id="rsvp-nama"
               required
-              placeholder="Contoh: Bapak Ahmad & Keluarga"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-blushLight border border-roseLine text-xs text-choco focus:outline-none focus:border-roseDust"
-            />
+              placeholder="Contoh: Ahmad Fulan"
+              class="w-full px-3.5 py-2.5 text-xs bg-[#fcf7f6] border border-[#e8d5d3] rounded-xl focus:outline-none focus:border-[#c99da1]"
+            >
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label for="rsvp-status" class="block text-[11px] font-medium text-choco mb-1">Kehadiran</label>
+              <label for="rsvp-status" class="block text-[11px] font-medium text-[#4a3b3b] mb-1">Kehadiran</label>
               <select
                 id="rsvp-status"
-                class="w-full px-3 py-2.5 rounded-xl bg-blushLight border border-roseLine text-xs text-choco focus:outline-none focus:border-roseDust"
+                class="w-full px-3 py-2.5 text-xs bg-[#fcf7f6] border border-[#e8d5d3] rounded-xl focus:outline-none focus:border-[#c99da1]"
               >
-                <option value="InsyaAllah Hadir">Hadir</option>
-                <option value="Mohon Maaf Belum Bisa Hadir">Tidak Hadir</option>
+                <option value="Hadir">InsyaAllah Hadir</option>
+                <option value="Tidak Hadir">Maaf, Tidak Hadir</option>
               </select>
             </div>
             <div>
-              <label for="rsvp-jumlah" class="block text-[11px] font-medium text-choco mb-1">Jumlah Tamu</label>
+              <label for="rsvp-jumlah" class="block text-[11px] font-medium text-[#4a3b3b] mb-1">Jumlah Tamu</label>
               <select
                 id="rsvp-jumlah"
-                class="w-full px-3 py-2.5 rounded-xl bg-blushLight border border-roseLine text-xs text-choco focus:outline-none focus:border-roseDust"
+                class="w-full px-3 py-2.5 text-xs bg-[#fcf7f6] border border-[#e8d5d3] rounded-xl focus:outline-none focus:border-[#c99da1]"
               >
-                <option value="1 orang">1 Orang</option>
-                <option value="2 orang">2 Orang</option>
-                <option value="3 orang">3 Orang</option>
-                <option value="4 orang">4 Orang</option>
+                <option value="1">1 Orang</option>
+                <option value="2">2 Orang</option>
+                <option value="3">3 Orang</option>
+                <option value="4">4 Orang</option>
               </select>
             </div>
           </div>
 
           <div>
-            <label for="rsvp-doa" class="block text-[11px] font-medium text-choco mb-1">Doa &amp; Ucapan</label>
+            <label for="rsvp-doa" class="block text-[11px] font-medium text-[#4a3b3b] mb-1">Doa &amp; Ucapan</label>
             <textarea
               id="rsvp-doa"
               rows="3"
-              placeholder="Tuliskan doa restu untuk kedua mempelai..."
-              class="w-full px-3.5 py-2.5 rounded-xl bg-blushLight border border-roseLine text-xs text-choco focus:outline-none focus:border-roseDust resize-none"
+              required
+              placeholder="Tuliskan doa terbaik untuk kedua mempelai..."
+              class="w-full px-3.5 py-2.5 text-xs bg-[#fcf7f6] border border-[#e8d5d3] rounded-xl focus:outline-none focus:border-[#c99da1] resize-none"
             ></textarea>
           </div>
 
           <button
             type="submit"
-            class="w-full py-3 rounded-xl bg-choco text-white text-xs font-medium tracking-wider hover:bg-[#3a2d2d] transition shadow-sm"
+            class="w-full bg-[#4a3b3b] text-white text-xs font-medium py-3 rounded-full hover:bg-[#3a2d2d] active:scale-[0.98] transition shadow-sm"
           >
             Kirim Konfirmasi via WhatsApp
           </button>
@@ -624,253 +594,228 @@
       </div>
     </section>
 
-    <!-- ===== PENUTUP ===== -->
-    <footer class="px-6 pt-4 pb-16 text-center fade-up">
-      <p class="text-xs leading-relaxed text-chocoMuted max-w-xs mx-auto mb-3">
-        Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu.
+    <!-- PENUTUP -->
+    <footer class="px-7 pt-8 pb-16 text-center">
+      <p class="text-xs leading-relaxed text-[#4a3b3b]/80 max-w-xs mx-auto mb-3">
+        Merupakan suatu kehormatan dan kebahagiaan bagi kami sekeluarga apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.
       </p>
-      <p class="font-arab text-lg text-choco mb-4" dir="rtl">
-        وَالسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ
+      <p class="font-arabic text-xl text-[#4a3b3b] mb-3" dir="rtl">
+        جَزَاكُمُ اللهُ خَيْرًا كَثِيْرًا
       </p>
-      <p class="text-xs text-chocoMuted mb-1">Kami yang berbahagia,</p>
-      <p class="font-script text-4xl text-choco mb-10">Misyari &amp; Erika</p>
-
-      <div class="pt-6 border-t border-roseLine/70">
-        <p class="text-[10px] tracking-[0.2em] uppercase text-chocoMuted">
-          Crafted with love by
-        </p>
-        <p class="text-xs font-medium text-roseDust mt-0.5">@ameerah.invitation</p>
-      </div>
+      <p class="text-[11px] text-[#4a3b3b]/75 mb-6">
+        Wassalamu'alaikum Warahmatullahi Wabarakatuh
+      </p>
+      <p class="font-script text-4xl text-[#4a3b3b] mb-10">
+        Misyari &amp; Erika
+      </p>
+      <p class="text-[10px] tracking-[0.2em] text-[#c99da1] font-medium">
+        @ameerah.invitation
+      </p>
     </footer>
+
   </main>
 
-  <!-- Tombol Audio Melayang -->
-  <button
-    id="audio-toggle"
-    type="button"
-    aria-label="Putar atau Jeda Audio"
-    class="fixed bottom-5 right-5 z-40 w-11 h-11 rounded-full bg-white/95 border border-roseLine shadow-lg flex items-center justify-center text-choco hidden"
-  >
-    <svg id="icon-play" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-      <path d="M8 5v14l11-7z" />
-    </svg>
-    <svg id="icon-pause" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
-      <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
-    </svg>
-  </button>
-
-  <!-- Toast Notifikasi -->
-  <div
-    id="toast"
-    class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-choco text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-300"
-  >
-    Berhasil disalin!
-  </div>
-
-  <!-- ==================== JAVASCRIPT ==================== -->
   <script>
-    // 1. Baca parameter ?to= dari URL untuk nama tamu
-    const urlParams = new URLSearchParams(window.location.search);
-    const guestNameParam = urlParams.get('to');
-    const namaTamuEl = document.getElementById('nama-tamu');
-    const rsvpNamaEl = document.getElementById('rsvp-nama');
-
-    if (guestNameParam && guestNameParam.trim() !== '') {
-      const cleanName = guestNameParam.trim();
-      namaTamuEl.textContent = cleanName;
-      if (rsvpNamaEl) rsvpNamaEl.value = cleanName;
-    } else {
-      namaTamuEl.textContent = 'Tamu Undangan';
-    }
-
-    // 2. Elemen Kontrol Amplop & Audio
-    const sealBtn = document.getElementById('seal-btn');
-    const envelopeCover = document.getElementById('envelope-cover');
-    const envelopeFlap = document.getElementById('envelope-flap');
-    const envelopeTexts = document.getElementById('envelope-texts');
-    const polaroidStrip = document.getElementById('polaroid-strip');
-    const bgAudio = document.getElementById('bg-audio');
-    const audioToggle = document.getElementById('audio-toggle');
-    const iconPlay = document.getElementById('icon-play');
-    const iconPause = document.getElementById('icon-pause');
-
-    let isEnvelopeOpened = false;
-    let isAudioPlaying = false;
-
-    function updateAudioUI(playing) {
-      isAudioPlaying = playing;
-      if (playing) {
-        iconPlay.classList.add('hidden');
-        iconPause.classList.remove('hidden');
-        audioToggle.classList.add('spin-slow');
-      } else {
-        iconPlay.classList.remove('hidden');
-        iconPause.classList.add('hidden');
-        audioToggle.classList.remove('spin-slow');
-      }
-    }
-
-    // Klik Segel Lilin untuk membuka amplop
-    sealBtn.addEventListener('click', () => {
-      if (isEnvelopeOpened) return;
-      isEnvelopeOpened = true;
-      sealBtn.disabled = true;
-
-      // Putar audio latar otomatis
-      bgAudio.play().then(() => {
-        updateAudioUI(true);
-      }).catch(() => {
-        updateAudioUI(false);
-      });
-
-      // Pudarkan teks petunjuk & nama tamu
-      envelopeTexts.classList.add('is-hidden');
-
-      // Matikan filter bayangan lalu jalankan animasi buka tutup amplop
-      envelopeFlap.classList.add('is-opening');
-
-      // Setelah 0,8 detik, pudarkan seluruh wadah sampul
-      setTimeout(() => {
-        envelopeCover.classList.add('is-fading');
-        document.body.classList.remove('envelope-locked');
-        audioToggle.classList.remove('hidden');
-
-        // Luncurkan strip polaroid dari celah atas ke bawah
-        setTimeout(() => {
-          polaroidStrip.classList.add('is-revealed');
-        }, 150);
-      }, 800);
-
-      // Sembunyikan elemen sampul sepenuhnya setelah fade selesai
-      setTimeout(() => {
-        envelopeCover.style.display = 'none';
-      }, 1700);
-    });
-
-    // Tombol Play/Pause Audio Melayang
-    audioToggle.addEventListener('click', () => {
-      if (bgAudio.paused) {
-        bgAudio.play().then(() => updateAudioUI(true)).catch(() => {});
-      } else {
-        bgAudio.pause();
-        updateAudioUI(false);
-      }
-    });
-
-    // 3. Countdown Timer menuju 14 Februari 2027 pukul 08:00 WIB
-    const targetDate = new Date('2027-02-14T08:00:00+07:00').getTime();
-
-    function updateCountdown() {
-      const now = new Date().getTime();
-      const distance = targetDate - now;
-
-      if (distance <= 0) {
-        document.getElementById('cd-days').textContent = '00';
-        document.getElementById('cd-hours').textContent = '00';
-        document.getElementById('cd-minutes').textContent = '00';
-        return;
+    (function () {
+      // 1. Baca Parameter Nama Tamu (?to=)
+      const params = new URLSearchParams(window.location.search);
+      const guestName = params.get('to');
+      const namaTamuEl = document.getElementById('nama-tamu');
+      const rsvpNamaEl = document.getElementById('rsvp-nama');
+      if (guestName && guestName.trim() !== '') {
+        namaTamuEl.textContent = guestName;
+        rsvpNamaEl.value = guestName;
       }
 
-      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      // 2. Elemen Kontrol Amplop, Audio, & Polaroid
+      const openBtn = document.getElementById('open-invitation-btn');
+      const overlay = document.getElementById('envelope-overlay');
+      const flap = document.getElementById('envelope-flap');
+      const coverText = document.getElementById('cover-text-group');
+      const audio = document.getElementById('bg-audio');
+      const audioToggleBtn = document.getElementById('audio-toggle-btn');
+      const iconPlay = document.getElementById('icon-play');
+      const iconPause = document.getElementById('icon-pause');
+      const polaroidCard = document.getElementById('polaroid-card');
 
-      document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
-      document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
-      document.getElementById('cd-minutes').textContent = String(minutes).padStart(2, '0');
-    }
+      let isPlaying = false;
 
-    updateCountdown();
-    setInterval(updateCountdown, 60000);
-
-    // 4. Salin Nomor Rekening + Notifikasi Toast
-    function copyText(text) {
-      const tempInput = document.createElement('input');
-      tempInput.value = text;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      try {
-        document.execCommand('copy');
-        showToast('Berhasil disalin!');
-      } catch (e) {
-        showToast('Gagal menyalin');
-      }
-      document.body.removeChild(tempInput);
-    }
-
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      toast.textContent = message;
-      toast.classList.remove('opacity-0');
-      toast.classList.add('opacity-100');
-      setTimeout(() => {
-        toast.classList.remove('opacity-100');
-        toast.classList.add('opacity-0');
-      }, 2200);
-    }
-
-    // 5. Unduh File Kalender (.ics)
-    function downloadICS() {
-      const icsContent = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//Ameerah Invitation//Walimatul Urs//ID',
-        'BEGIN:VEVENT',
-        'SUMMARY:Walimatul Urs Misyari & Erika',
-        'DTSTART:20270214T010000Z',
-        'DTEND:20270214T060000Z',
-        'LOCATION:Masjid Raya Bintaro Jaya, Jl. Maleo Raya Blok JA 1 No. 1, Tangerang Selatan',
-        'DESCRIPTION:Undangan Akad Nikah & Walimatul Urs Misyari Abdurrahman & Erika Puteri.',
-        'END:VEVENT',
-        'END:VCALENDAR'
-      ].join('\r\n');
-
-      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', 'walimatul-urs-misyari-erika.ics');
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      showToast('File kalender diunduh!');
-    }
-
-    // 6. Formulir RSVP -> Kirim ke WhatsApp
-    document.getElementById('rsvp-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const nama = document.getElementById('rsvp-nama').value.trim();
-      const status = document.getElementById('rsvp-status').value;
-      const jumlah = document.getElementById('rsvp-jumlah').value;
-      const doa = document.getElementById('rsvp-doa').value.trim();
-
-      const waNumber = '6281234567890'; // Ganti dengan nomor WhatsApp tujuan
-      const message =
-        `Assalamu'alaikum Warahmatullahi Wabarakatuh.\n\n` +
-        `Konfirmasi Kehadiran Walimatul 'Urs Misyari & Erika:\n` +
-        `• Nama: ${nama}\n` +
-        `• Kehadiran: ${status}\n` +
-        `• Jumlah Tamu: ${jumlah}\n` +
-        (doa ? `• Doa & Ucapan: "${doa}"\n` : '') +
-        `\nTerima kasih.`;
-
-      const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
-      window.open(waUrl, '_blank');
-    });
-
-    // 7. Animasi Scroll Fade-Up Ringan
-    const fadeEls = document.querySelectorAll('.fade-up');
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
+      function updateAudioIcons() {
+        if (isPlaying) {
+          iconPause.classList.remove('hidden');
+          iconPlay.classList.add('hidden');
+        } else {
+          iconPause.classList.add('hidden');
+          iconPlay.classList.remove('hidden');
         }
-      });
-    }, { threshold: 0.12 });
+      }
 
-    fadeEls.forEach((el) => observer.observe(el));
+      // Transisi Buka Amplop (Anti-Lag)
+      openBtn.addEventListener('click', function () {
+        // Hilangkan tombol agar tidak terklik dua kali
+        openBtn.style.pointerEvents = 'none';
+
+        // Teks memudar halus
+        coverText.classList.add('fade-out');
+
+        // Tutup amplop melipat ke atas tanpa bayangan berat
+        flap.classList.add('open');
+
+        // Mulai audio latar
+        audio.play().then(function () {
+          isPlaying = true;
+          updateAudioIcons();
+        }).catch(function () {
+          isPlaying = false;
+          updateAudioIcons();
+        });
+
+        // Setelah 0.8 detik, sampul memudar dan disembunyikan
+        setTimeout(function () {
+          overlay.style.opacity = '0';
+          overlay.style.pointerEvents = 'none';
+          audioToggleBtn.classList.remove('hidden');
+
+          // Tunggu sampul selesai memudar (800ms), lalu beri jeda 1000ms sebelum polaroid meluncur
+          setTimeout(function () {
+            overlay.style.display = 'none';
+            setTimeout(function () {
+              polaroidCard.classList.add('slide-down');
+            }, 1000);
+          }, 800);
+        }, 800);
+      });
+
+      // Toggle Play/Pause Audio
+      audioToggleBtn.addEventListener('click', function () {
+        if (isPlaying) {
+          audio.pause();
+          isPlaying = false;
+        } else {
+          audio.play().then(function () {
+            isPlaying = true;
+            updateAudioIcons();
+          }).catch(function () {});
+        }
+        updateAudioIcons();
+      });
+
+      // 3. Countdown Timer menuju 14 Februari 2027 08:00 WIB
+      const targetDate = new Date('2027-02-14T08:00:00+07:00').getTime();
+      const cdDays = document.getElementById('cd-days');
+      const cdHours = document.getElementById('cd-hours');
+      const cdMinutes = document.getElementById('cd-minutes');
+
+      function updateCountdown() {
+        const now = new Date().getTime();
+        const distance = targetDate - now;
+
+        if (distance <= 0) {
+          cdDays.textContent = '00';
+          cdHours.textContent = '00';
+          cdMinutes.textContent = '00';
+          return;
+        }
+
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+
+        cdDays.textContent = String(days).padStart(2, '0');
+        cdHours.textContent = String(hours).padStart(2, '0');
+        cdMinutes.textContent = String(minutes).padStart(2, '0');
+      }
+
+      updateCountdown();
+      setInterval(updateCountdown, 30000);
+
+      // 4. Toast Helper
+      const toast = document.getElementById('toast');
+      let toastTimeout;
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.remove('opacity-0', '-translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(function () {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', '-translate-y-2');
+        }, 2500);
+      }
+
+      // 5. Salin Nomor Rekening (Menggunakan execCommand agar aman di semua WebView/iFrame)
+      const copyBtn = document.getElementById('copy-rekening-btn');
+      const rekText = document.getElementById('rekening-bsi').textContent.trim();
+
+      copyBtn.addEventListener('click', function () {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = rekText;
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        try {
+          document.execCommand('copy');
+          showToast('Berhasil disalin!');
+        } catch (err) {
+          showToast('Gagal menyalin');
+        }
+        document.body.removeChild(tempInput);
+      });
+
+      // 6. Simpan ke Kalender (.ics)
+      const saveCalendarBtn = document.getElementById('save-calendar-btn');
+      saveCalendarBtn.addEventListener('click', function () {
+        const icsContent = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Ameerah Invitation//Misyari & Erika//ID',
+          'CALSCALE:GREGORIAN',
+          'BEGIN:VEVENT',
+          'SUMMARY:Walimatul \'Urs Misyari & Erika',
+          'DTSTART:20270214T010000Z',
+          'DTEND:20270214T070000Z',
+          'LOCATION:Masjid Raya Bani Umar, Jl. Graha Bintaro Raya, Tangerang Selatan',
+          'DESCRIPTION:Akad Nikah (08.00-10.00 WIB) & Walimatul \'Urs (10.30-14.00 WIB) Misyari Abdurrahman & Erika Puteri.',
+          'END:VEVENT',
+          'END:VCALENDAR'
+        ].join('\r\n');
+
+        const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'walimah-misyari-erika.ics';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('File kalender diunduh!');
+      });
+
+      // 7. Kirim RSVP via WhatsApp
+      const rsvpForm = document.getElementById('rsvp-form');
+      rsvpForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const nama = document.getElementById('rsvp-nama').value.trim();
+        const status = document.getElementById('rsvp-status').value;
+        const jumlah = document.getElementById('rsvp-jumlah').value;
+        const doa = document.getElementById('rsvp-doa').value.trim();
+
+        const phone = '6281234567890'; // Ganti dengan nomor WhatsApp tujuan
+        const message =
+          "Assalamu'alaikum Warahmatullahi Wabarakatuh.\n\n" +
+          "Konfirmasi Kehadiran Walimatul 'Urs Misyari & Erika:\n" +
+          "• Nama: " + nama + "\n" +
+          "• Kehadiran: " + status + "\n" +
+          "• Jumlah Tamu: " + jumlah + " orang\n" +
+          "• Doa & Ucapan: " + doa + "\n\n" +
+          "Barakallahu fiikum.";
+
+        const waUrl = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      });
+    })();
   </script>
 </body>
 </html>
